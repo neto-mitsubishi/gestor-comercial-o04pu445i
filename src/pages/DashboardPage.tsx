@@ -20,6 +20,7 @@ import type { Customer, Item, Movement } from '@/types/business'
 import { calculateWarranty, formatBRL, formatDateBR } from '@/types/business'
 import { StatCard } from '@/components/dashboard/StatCard'
 import { WarrantyDonutChart } from '@/components/dashboard/WarrantyDonutChart'
+import { SalesChart } from '@/components/dashboard/SalesChart'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -37,7 +38,7 @@ export default function DashboardPage() {
   const { user } = useAuth()
   const [customers, setCustomers] = useState<Customer[]>([])
   const [items, setItems] = useState<Item[]>([])
-  const [movements, setMovements] = useState<Movement[]>([])
+  const [allMovements, setAllMovements] = useState<Movement[]>([])
   const [loading, setLoading] = useState(true)
 
   // Document title
@@ -51,11 +52,11 @@ export default function DashboardPage() {
       const [cList, iList, mList] = await Promise.all([
         customersService.getAll(),
         itemsService.getAll(),
-        movementsService.getRecent(6),
+        movementsService.getAll(),
       ])
       setCustomers(cList)
       setItems(iList)
-      setMovements(mList)
+      setAllMovements(mList)
     } catch (err) {
       console.error('Erro ao carregar dados do painel:', err)
     } finally {
@@ -108,11 +109,14 @@ export default function DashboardPage() {
       .reduce((acc, it) => acc + (Number(it.preco) || 0) * (Number(it.quantidade) || 0), 0)
   }, [items])
 
-  // Movements today count
+  // Latest movements for the table (getAll is already sorted newest first)
+  const movements = useMemo(() => allMovements.slice(0, 6), [allMovements])
+
+  // Movements today count (local day, over all movements)
   const movementsTodayCount = useMemo(() => {
-    const todayStr = new Date().toISOString().split('T')[0]
-    return movements.filter((m) => (m.data || '').startsWith(todayStr)).length
-  }, [movements])
+    const today = new Date().toDateString()
+    return allMovements.filter((m) => m.data && new Date(m.data).toDateString() === today).length
+  }, [allMovements])
 
   // Items out of stock (quantidade <= 0, excluding Serviços)
   const outOfStockItems = useMemo(() => {
@@ -194,6 +198,9 @@ export default function DashboardPage() {
           />
         </div>
       )}
+
+      {/* Sales chart */}
+      <SalesChart movements={allMovements} loading={loading} />
 
       {/* Central Grid: Warranty Donut + Out of Stock & Upcoming Expiring */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
