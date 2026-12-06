@@ -2,6 +2,8 @@
 import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
 import './main.css'
+// Captura cedo o aviso de instalação do navegador (antes do login)
+import './lib/install'
 
 // @skip-protected: Do not remove. Required for React rendering.
 createRoot(document.getElementById('root')!).render(<App />)

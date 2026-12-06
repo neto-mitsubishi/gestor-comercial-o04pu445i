@@ -1,5 +1,6 @@
 import { type ReactNode } from 'react'
 import { BrandMark } from '@/components/BrandMark'
+import { InstallAppButton } from '@/components/InstallAppButton'
 import { APP_NAME, APP_SHORT_NAME, APP_TAGLINE } from '@/config/app'
 import { Link } from 'react-router-dom'
 
@@ -49,7 +50,11 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
           {children}
         </div>
 
-        <p className="mt-6 text-center text-xs text-muted-foreground">
+        <div className="mt-5 flex justify-center">
+          <InstallAppButton variant="link" />
+        </div>
+
+        <p className="mt-4 text-center text-xs text-muted-foreground">
           {APP_NAME} &bull; Todos os dados protegidos
         </p>
       </div>
