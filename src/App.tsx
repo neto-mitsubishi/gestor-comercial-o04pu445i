@@ -4,7 +4,12 @@ import { Toaster as Sonner } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { ThemeProvider } from 'next-themes'
 import { AuthProvider } from '@/context/AuthContext'
-import { RequireAuth, RedirectIfAuth } from '@/components/auth/AuthGuards'
+import {
+  RequireAuth,
+  RedirectIfAuth,
+  RequireLicense,
+  RequireAdmin,
+} from '@/components/auth/AuthGuards'
 import Layout from '@/components/Layout'
 
 // Public Auth Pages
@@ -21,6 +26,7 @@ import DashboardPage from '@/pages/DashboardPage'
 import CustomersPage from '@/pages/CustomersPage'
 import ItemsPage from '@/pages/ItemsPage'
 import MovementsPage from '@/pages/MovementsPage'
+import AdminPage from '@/pages/AdminPage'
 import NotFound from '@/pages/NotFound'
 
 const App = () => (
@@ -46,11 +52,17 @@ const App = () => (
 
             {/* Protected Routes wrapped in Authenticated Layout */}
             <Route element={<RequireAuth />}>
-              <Route element={<Layout />}>
-                <Route path="/dashboard" element={<DashboardPage />} />
-                <Route path="/clientes" element={<CustomersPage />} />
-                <Route path="/itens" element={<ItemsPage />} />
-                <Route path="/movimentacoes" element={<MovementsPage />} />
+              {/* Conta sem licença válida vê a tela de ativação */}
+              <Route element={<RequireLicense />}>
+                <Route element={<Layout />}>
+                  <Route path="/dashboard" element={<DashboardPage />} />
+                  <Route path="/clientes" element={<CustomersPage />} />
+                  <Route path="/itens" element={<ItemsPage />} />
+                  <Route path="/movimentacoes" element={<MovementsPage />} />
+                  <Route element={<RequireAdmin />}>
+                    <Route path="/admin" element={<AdminPage />} />
+                  </Route>
+                </Route>
               </Route>
             </Route>
 
