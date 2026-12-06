@@ -68,6 +68,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { toast } from 'sonner'
 import { getErrorMessage } from '@/lib/pocketbase/errors'
+import { APP_SHORT_NAME } from '@/config/app'
 
 const customerSchema = z.object({
   nome: z.string().min(2, 'Informe o nome do cliente'),
@@ -93,7 +94,7 @@ export default function CustomersPage() {
   const [isDeleting, setIsDeleting] = useState(false)
 
   useEffect(() => {
-    document.title = 'Clientes | Gestor de Garantias'
+    document.title = `Clientes | ${APP_SHORT_NAME}`
   }, [])
 
   const form = useForm<CustomerFormValues>({

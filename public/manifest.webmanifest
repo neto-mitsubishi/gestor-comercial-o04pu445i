@@ -1,6 +1,6 @@
 {
-  "name": "Gestor de Produtos",
-  "short_name": "Gestor",
+  "name": "GCP - Gestor Comércio e Produto",
+  "short_name": "GCP",
   "description": "Produtos, garantias, estoque, clientes e movimentações",
   "lang": "pt-BR",
   "start_url": "/dashboard",

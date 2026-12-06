@@ -1,7 +1,7 @@
 // Service worker do Gestor de Produtos (app instalável / PWA).
 // Só guarda os arquivos do próprio site. Dados e login vêm sempre do servidor
 // (PocketBase), então nada de clientes, itens ou movimentações fica em cache.
-const CACHE = 'gestor-shell-v1'
+const CACHE = 'gcp-shell-v2'
 const SHELL = ['/', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png']
 
 self.addEventListener('install', (event) => {
