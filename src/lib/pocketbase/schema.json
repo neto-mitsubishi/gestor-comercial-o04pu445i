@@ -1,15 +1,15 @@
 {
-  "generatedAt": "2026-12-05T05:16:45.350Z",
+  "generatedAt": "2026-12-06T08:00:19.179Z",
   "collections": [
     {
       "name": "users",
       "type": "auth",
       "apiRules": {
-        "list": "id = @request.auth.id",
-        "view": "id = @request.auth.id",
-        "create": "",
-        "update": "id = @request.auth.id",
-        "delete": "id = @request.auth.id"
+        "list": "id = @request.auth.id || @request.auth.is_admin = true",
+        "view": "id = @request.auth.id || @request.auth.is_admin = true",
+        "create": "@request.body.is_admin:isset = false && @request.body.licenca_ate:isset = false && @request.body.licenca_vitalicia:isset = false && @request.body.bloqueado:isset = false && @request.body.codigo_cliente:isset = false",
+        "update": "@request.auth.is_admin = true || (id = @request.auth.id && @request.body.is_admin:isset = false && @request.body.licenca_ate:isset = false && @request.body.licenca_vitalicia:isset = false && @request.body.bloqueado:isset = false && @request.body.codigo_cliente:isset = false)",
+        "delete": "@request.auth.is_admin = true"
       },
       "fields": [
         {
@@ -29,30 +29,86 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
+        },
+        {
+          "name": "cpf",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "telefone",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "codigo_cliente",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "is_admin",
+          "type": "bool",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "bloqueado",
+          "type": "bool",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "licenca_vitalicia",
+          "type": "bool",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "licenca_ate",
+          "type": "date",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "licenca_obs",
+          "type": "text",
+          "required": false,
+          "system": false
         }
       ],
       "indexes": [
         "CREATE UNIQUE INDEX `idx_tokenKey__pb_users_auth_` ON `users` (`tokenKey`)",
-        "CREATE UNIQUE INDEX `idx_email__pb_users_auth_` ON `users` (`email`) WHERE `email` != ''"
+        "CREATE UNIQUE INDEX `idx_email__pb_users_auth_` ON `users` (`email`) WHERE `email` != ''",
+        "CREATE UNIQUE INDEX `idx_users_cpf` ON `users` (cpf) WHERE cpf != ''",
+        "CREATE UNIQUE INDEX `idx_users_telefone` ON `users` (telefone) WHERE telefone != ''",
+        "CREATE UNIQUE INDEX `idx_users_codigo_cliente` ON `users` (codigo_cliente) WHERE codigo_cliente != ''"
       ]
     },
     {
       "name": "customers",
       "type": "base",
       "apiRules": {
-        "list": "@request.auth.id != '' && owner = @request.auth.id",
-        "view": "@request.auth.id != '' && owner = @request.auth.id",
-        "create": "@request.auth.id != ''",
-        "update": "@request.auth.id != '' && owner = @request.auth.id",
-        "delete": "@request.auth.id != '' && owner = @request.auth.id"
+        "list": "@request.auth.id != '' && @request.auth.bloqueado = false && (@request.auth.licenca_vitalicia = true || @request.auth.licenca_ate > @now) && owner = @request.auth.id",
+        "view": "@request.auth.id != '' && @request.auth.bloqueado = false && (@request.auth.licenca_vitalicia = true || @request.auth.licenca_ate > @now) && owner = @request.auth.id",
+        "create": "@request.auth.id != '' && @request.auth.bloqueado = false && (@request.auth.licenca_vitalicia = true || @request.auth.licenca_ate > @now) && @request.body.owner = @request.auth.id",
+        "update": "@request.auth.id != '' && @request.auth.bloqueado = false && (@request.auth.licenca_vitalicia = true || @request.auth.licenca_ate > @now) && owner = @request.auth.id && (@request.body.owner:isset = false || @request.body.owner = @request.auth.id)",
+        "delete": "@request.auth.id != '' && @request.auth.bloqueado = false && (@request.auth.licenca_vitalicia = true || @request.auth.licenca_ate > @now) && owner = @request.auth.id"
       },
       "fields": [
         {
@@ -85,14 +141,19 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
       "indexes": [
@@ -104,11 +165,11 @@
       "name": "items",
       "type": "base",
       "apiRules": {
-        "list": "@request.auth.id != '' && owner = @request.auth.id",
-        "view": "@request.auth.id != '' && owner = @request.auth.id",
-        "create": "@request.auth.id != ''",
-        "update": "@request.auth.id != '' && owner = @request.auth.id",
-        "delete": "@request.auth.id != '' && owner = @request.auth.id"
+        "list": "@request.auth.id != '' && @request.auth.bloqueado = false && (@request.auth.licenca_vitalicia = true || @request.auth.licenca_ate > @now) && owner = @request.auth.id",
+        "view": "@request.auth.id != '' && @request.auth.bloqueado = false && (@request.auth.licenca_vitalicia = true || @request.auth.licenca_ate > @now) && owner = @request.auth.id",
+        "create": "@request.auth.id != '' && @request.auth.bloqueado = false && (@request.auth.licenca_vitalicia = true || @request.auth.licenca_ate > @now) && @request.body.owner = @request.auth.id",
+        "update": "@request.auth.id != '' && @request.auth.bloqueado = false && (@request.auth.licenca_vitalicia = true || @request.auth.licenca_ate > @now) && owner = @request.auth.id && (@request.body.owner:isset = false || @request.body.owner = @request.auth.id)",
+        "delete": "@request.auth.id != '' && @request.auth.bloqueado = false && (@request.auth.licenca_vitalicia = true || @request.auth.licenca_ate > @now) && owner = @request.auth.id"
       },
       "fields": [
         {
@@ -135,7 +196,13 @@
           "type": "select",
           "required": true,
           "system": false,
-          "selectValues": ["Eletrônicos", "Eletrodomésticos", "Peças", "Serviços", "Outros"]
+          "selectValues": [
+            "Eletrônicos",
+            "Eletrodomésticos",
+            "Peças",
+            "Serviços",
+            "Outros"
+          ]
         },
         {
           "name": "quantidade",
@@ -172,14 +239,19 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
       "indexes": [
@@ -192,11 +264,11 @@
       "name": "movements",
       "type": "base",
       "apiRules": {
-        "list": "@request.auth.id != '' && owner = @request.auth.id",
-        "view": "@request.auth.id != '' && owner = @request.auth.id",
-        "create": "@request.auth.id != ''",
+        "list": "@request.auth.id != '' && @request.auth.bloqueado = false && (@request.auth.licenca_vitalicia = true || @request.auth.licenca_ate > @now) && owner = @request.auth.id",
+        "view": "@request.auth.id != '' && @request.auth.bloqueado = false && (@request.auth.licenca_vitalicia = true || @request.auth.licenca_ate > @now) && owner = @request.auth.id",
+        "create": "@request.auth.id != '' && @request.auth.bloqueado = false && (@request.auth.licenca_vitalicia = true || @request.auth.licenca_ate > @now) && @request.body.owner = @request.auth.id && @request.body.item.owner = @request.auth.id && (@request.body.cliente:isset = false || @request.body.cliente = '' || @request.body.cliente.owner = @request.auth.id)",
         "update": null,
-        "delete": "@request.auth.id != '' && owner = @request.auth.id"
+        "delete": "@request.auth.id != '' && @request.auth.bloqueado = false && (@request.auth.licenca_vitalicia = true || @request.auth.licenca_ate > @now) && owner = @request.auth.id"
       },
       "fields": [
         {
@@ -211,7 +283,11 @@
           "type": "select",
           "required": true,
           "system": false,
-          "selectValues": ["entrada", "saida", "atendimento"]
+          "selectValues": [
+            "entrada",
+            "saida",
+            "atendimento"
+          ]
         },
         {
           "name": "item",
@@ -256,14 +332,19 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
       "indexes": [
