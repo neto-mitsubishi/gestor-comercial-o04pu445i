@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -19,11 +19,16 @@ import {
 } from '@/components/ui/form'
 import { toast } from 'sonner'
 import { getErrorMessage } from '@/lib/pocketbase/errors'
+import { formatCPF, formatPhone, isValidCPF, onlyDigits } from '@/lib/license'
 
 const registerSchema = z
   .object({
     name: z.string().min(2, 'Informe seu nome completo'),
     email: z.string().email('Informe um e-mail válido'),
+    telefone: z
+      .string()
+      .refine((v) => /^\d{10,11}$/.test(onlyDigits(v)), 'Informe o celular com DDD'),
+    cpf: z.string().refine(isValidCPF, 'Informe um CPF válido'),
     password: z.string().min(8, 'A senha deve ter no mínimo 8 caracteres'),
     passwordConfirm: z.string().min(1, 'Confirme sua senha'),
   })
@@ -35,6 +40,7 @@ const registerSchema = z
 type RegisterFormValues = z.infer<typeof registerSchema>
 
 export default function RegisterPage() {
+  const navigate = useNavigate()
   const [showPassword, setShowPassword] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
   const [registeredEmail, setRegisteredEmail] = useState('')
@@ -46,6 +52,8 @@ export default function RegisterPage() {
     defaultValues: {
       name: '',
       email: '',
+      telefone: '',
+      cpf: '',
       password: '',
       passwordConfirm: '',
     },
@@ -59,6 +67,8 @@ export default function RegisterPage() {
       await pb.collection('users').create({
         name: values.name,
         email: values.email,
+        telefone: onlyDigits(values.telefone),
+        cpf: onlyDigits(values.cpf),
         password: values.password,
         passwordConfirm: values.passwordConfirm,
       })
@@ -69,9 +79,15 @@ export default function RegisterPage() {
         // Verification email sending might be skipped on local preview
       }
 
-      setRegisteredEmail(values.email)
-      setIsSuccess(true)
       toast.success('Conta criada com sucesso!')
+      try {
+        // Entra direto: a conta abre na tela de ativação com o código do cliente.
+        await pb.collection('users').authWithPassword(values.email, values.password)
+        navigate('/dashboard', { replace: true })
+      } catch (_) {
+        setRegisteredEmail(values.email)
+        setIsSuccess(true)
+      }
     } catch (err) {
       const msg = getErrorMessage(err)
       setErrorMessage(msg)
@@ -171,6 +187,63 @@ export default function RegisterPage() {
               </FormItem>
             )}
           />
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <FormField
+              control={form.control}
+              name="telefone"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>
+                    Celular{' '}
+                    <span aria-hidden="true" className="text-primary">
+                      *
+                    </span>
+                  </FormLabel>
+                  <FormControl>
+                    <Input
+                      type="tel"
+                      inputMode="numeric"
+                      autoComplete="tel-national"
+                      placeholder="(81) 99999-0000"
+                      required
+                      {...field}
+                      onChange={(e) => field.onChange(formatPhone(e.target.value))}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="cpf"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>
+                    CPF{' '}
+                    <span aria-hidden="true" className="text-primary">
+                      *
+                    </span>
+                  </FormLabel>
+                  <FormControl>
+                    <Input
+                      inputMode="numeric"
+                      placeholder="000.000.000-00"
+                      required
+                      {...field}
+                      onChange={(e) => field.onChange(formatCPF(e.target.value))}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+          <p className="-mt-2 text-xs text-muted-foreground">
+            Você poderá entrar com o e-mail, o celular ou o CPF.
+          </p>
 
           <FormField
             control={form.control}

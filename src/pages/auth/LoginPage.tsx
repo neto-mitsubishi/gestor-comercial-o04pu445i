@@ -20,7 +20,7 @@ import { toast } from 'sonner'
 import { getErrorMessage } from '@/lib/pocketbase/errors'
 
 const loginSchema = z.object({
-  email: z.string().email('Informe um e-mail válido no formato nome@exemplo.com'),
+  email: z.string().min(3, 'Informe seu e-mail, celular ou CPF'),
   password: z.string().min(1, 'Informe sua senha de acesso'),
 })
 
@@ -35,7 +35,7 @@ export default function LoginPage() {
     resolver: zodResolver(loginSchema),
     mode: 'onTouched',
     defaultValues: {
-      email: 'nettho007@gmail.com', // Pre-filled with seeded demo user for convenience
+      email: '',
       password: '',
     },
   })
@@ -45,14 +45,18 @@ export default function LoginPage() {
   async function onSubmit(values: LoginFormValues) {
     setErrorMessage(null)
     try {
-      await pb.collection('users').authWithPassword(values.email, values.password)
+      // E-mail vai como está; celular e CPF vão só com os números.
+      const identity = values.email.includes('@')
+        ? values.email.trim()
+        : values.email.replace(/\D/g, '')
+      await pb.collection('users').authWithPassword(identity, values.password)
       toast.success('Login realizado com sucesso! Bem-vindo.')
       navigate('/dashboard', { replace: true })
     } catch (err) {
       const msg = getErrorMessage(err)
       const userFriendlyMsg =
         msg.includes('Failed to authenticate') || msg.includes('400')
-          ? 'E-mail ou senha incorretos. Verifique suas credenciais.'
+          ? 'Login ou senha incorretos. Verifique seus dados.'
           : msg
       setErrorMessage(userFriendlyMsg)
       toast.error(userFriendlyMsg)
@@ -85,18 +89,19 @@ export default function LoginPage() {
             render={({ field }) => (
               <FormItem>
                 <FormLabel>
-                  E-mail{' '}
+                  E-mail, celular ou CPF{' '}
                   <span aria-hidden="true" className="text-primary">
                     *
                   </span>
                 </FormLabel>
                 <FormControl>
                   <Input
-                    type="email"
+                    type="text"
                     autoComplete="username"
+                    autoCapitalize="none"
                     spellCheck={false}
                     enterKeyHint="next"
-                    placeholder="seu.email@empresa.com"
+                    placeholder="E-mail, (81) 99999-0000 ou CPF"
                     required
                     {...field}
                   />
@@ -174,11 +179,6 @@ export default function LoginPage() {
             <Link to="/register" className="font-semibold text-primary hover:underline">
               Criar conta
             </Link>
-          </div>
-
-          <div className="rounded-lg bg-secondary/50 p-2.5 text-center text-xs text-muted-foreground">
-            Acesso demo: <span className="font-mono text-foreground">nettho007@gmail.com</span> /{' '}
-            <span className="font-mono text-foreground">Skip@Pass</span>
           </div>
         </form>
       </Form>
