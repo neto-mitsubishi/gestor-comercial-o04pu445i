@@ -8,6 +8,7 @@ import { AuthLayout } from '@/components/auth/AuthLayout'
 import { Button } from '@/components/ui/button'
 import { ADMIN_WHATSAPP } from '@/config/app'
 import { formatDateBR } from '@/types/business'
+import { APP_SHORT_NAME } from '@/config/app'
 
 /** Tela para conta ainda não ativada, vencida ou bloqueada. */
 export default function AtivacaoPage() {
@@ -20,7 +21,7 @@ export default function AtivacaoPage() {
   const status = user?.license.status
 
   useEffect(() => {
-    document.title = 'Ativação da conta | Gestor de Garantias'
+    document.title = `Ativação da conta | ${APP_SHORT_NAME}`
   }, [])
 
   // Libera sozinho quando o administrador ativar a conta.
@@ -41,7 +42,7 @@ export default function AtivacaoPage() {
   }, [user?.id])
 
   const mensagem =
-    `Olá! Quero ativar o Gestor de Produtos.\n` +
+    `Olá! Quero ativar o GCP - Gestor Comércio e Produto.\n` +
     `Código do cliente: ${codigo}\n` +
     `Nome: ${user?.name || ''}\n` +
     `E-mail: ${user?.email || ''}`

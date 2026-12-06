@@ -7,7 +7,6 @@ import {
   ArrowLeftRight,
   LogOut,
   Menu,
-  ShieldCheck,
   Search,
   Plus,
   X,
@@ -27,6 +26,8 @@ import {
 } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
 import { useInstallPrompt } from '@/hooks/use-install-prompt'
+import { BrandMark } from '@/components/BrandMark'
+import { APP_SHORT_NAME, APP_TAGLINE } from '@/config/app'
 
 interface NavItemConfig {
   title: string
@@ -78,7 +79,7 @@ export default function Layout() {
     if (pathname.startsWith('/itens')) return 'Itens e Produtos'
     if (pathname.startsWith('/movimentacoes')) return 'Movimentações'
     if (pathname.startsWith('/admin')) return 'Administrador'
-    return 'Gestor de Garantias'
+    return APP_SHORT_NAME
   })()
 
   // Contextual "Novo" button target
@@ -126,16 +127,12 @@ export default function Layout() {
       >
         {/* Brand header */}
         <div className="flex h-16 items-center gap-3 px-6 border-b border-border/60">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-cyan-600 to-primary text-primary-foreground shadow-md shadow-cyan-500/20">
-            <ShieldCheck className="h-6 w-6" aria-hidden="true" />
-          </div>
+          <BrandMark />
           <div className="flex flex-col">
-            <span className="font-bold tracking-tight text-foreground text-sm">
-              Gestor de Garantias
+            <span className="font-bold tracking-tight text-foreground text-base">
+              {APP_SHORT_NAME}
             </span>
-            <span className="text-[11px] text-muted-foreground uppercase tracking-wider font-mono">
-              Comercial
-            </span>
+            <span className="text-[11px] text-muted-foreground">{APP_TAGLINE}</span>
           </div>
         </div>
 
@@ -291,7 +288,7 @@ export default function Layout() {
         <Dialog open={globalSearchOpen} onOpenChange={setGlobalSearchOpen}>
           <DialogContent className="sm:max-w-md bg-card border-border">
             <DialogHeader>
-              <DialogTitle>Buscar no Gestor de Garantias</DialogTitle>
+              <DialogTitle>Buscar no {APP_SHORT_NAME}</DialogTitle>
               <DialogDescription>
                 Digite o nome de um produto, categoria ou cliente.
               </DialogDescription>
@@ -336,10 +333,11 @@ export default function Layout() {
           <div className="relative flex w-72 max-w-xs flex-1 flex-col bg-sidebar-background p-5 shadow-2xl border-r border-border">
             <div className="flex items-center justify-between pb-4 border-b border-border/70">
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-cyan-600 to-primary text-primary-foreground">
-                  <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+                <BrandMark className="h-9 w-9" />
+                <div className="flex flex-col">
+                  <span className="font-bold text-sm text-foreground">{APP_SHORT_NAME}</span>
+                  <span className="text-[11px] text-muted-foreground">{APP_TAGLINE}</span>
                 </div>
-                <span className="font-bold text-sm text-foreground">Gestor de Garantias</span>
               </div>
               <Button
                 variant="ghost"

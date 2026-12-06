@@ -67,6 +67,7 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { toast } from 'sonner'
 import { getErrorMessage } from '@/lib/pocketbase/errors'
+import { APP_SHORT_NAME } from '@/config/app'
 
 const movementSchema = z.object({
   tipo: z.enum(['entrada', 'saida', 'atendimento']),
@@ -98,7 +99,7 @@ export default function MovementsPage() {
   const [isDeleting, setIsDeleting] = useState(false)
 
   useEffect(() => {
-    document.title = 'Movimentações | Gestor de Garantias'
+    document.title = `Movimentações | ${APP_SHORT_NAME}`
   }, [])
 
   const form = useForm<MovementFormValues>({

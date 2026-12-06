@@ -33,6 +33,7 @@ import {
   TableCell,
 } from '@/components/ui/table'
 import { Skeleton } from '@/components/ui/skeleton'
+import { APP_SHORT_NAME } from '@/config/app'
 
 export default function DashboardPage() {
   const { user } = useAuth()
@@ -43,7 +44,7 @@ export default function DashboardPage() {
 
   // Document title
   useEffect(() => {
-    document.title = 'Painel Resumo | Gestor de Garantias'
+    document.title = `Painel Resumo | ${APP_SHORT_NAME}`
   }, [])
 
   // Initial load

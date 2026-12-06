@@ -31,10 +31,7 @@ export default function VerifyEmailPage() {
   }, [token])
 
   return (
-    <AuthLayout
-      title="Confirmação de e-mail"
-      subtitle="Validação da sua conta no Gestor de Garantias"
-    >
+    <AuthLayout title="Confirmação de e-mail" subtitle="Validação da sua conta no GCP">
       <div className="flex flex-col items-center text-center space-y-4">
         {status === 'loading' && (
           <>
