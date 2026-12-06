@@ -59,6 +59,7 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { toast } from 'sonner'
 import { getErrorMessage } from '@/lib/pocketbase/errors'
+import { APP_SHORT_NAME } from '@/config/app'
 
 const CATEGORIES: CategoryType[] = [
   'Eletrônicos',
@@ -100,7 +101,7 @@ export default function ItemsPage() {
   const [isDeleting, setIsDeleting] = useState(false)
 
   useEffect(() => {
-    document.title = 'Itens e Produtos | Gestor de Garantias'
+    document.title = `Itens e Produtos | ${APP_SHORT_NAME}`
   }, [])
 
   const form = useForm<ItemFormValues>({

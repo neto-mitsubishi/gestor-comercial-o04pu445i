@@ -107,7 +107,7 @@ export default function RegisterPage() {
             <strong className="text-primary">{registeredEmail}</strong>.
           </p>
           <p className="text-xs text-muted-foreground">
-            Você já pode fazer login no Gestor de Garantias com sua nova senha.
+            Você já pode fazer login no GCP com sua nova senha.
           </p>
           <Button asChild className="w-full bg-primary text-primary-foreground">
             <Link to="/login">Ir para o login</Link>

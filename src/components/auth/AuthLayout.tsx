@@ -1,5 +1,6 @@
 import { type ReactNode } from 'react'
-import { ShieldCheck } from 'lucide-react'
+import { BrandMark } from '@/components/BrandMark'
+import { APP_NAME, APP_SHORT_NAME, APP_TAGLINE } from '@/config/app'
 import { Link } from 'react-router-dom'
 
 interface AuthLayoutProps {
@@ -27,13 +28,14 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
           <Link
             to="/login"
             className="inline-flex items-center gap-3 rounded-xl p-2 transition-transform hover:scale-105"
-            aria-label="Gestor de Garantias início"
+            aria-label={`${APP_NAME} início`}
           >
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-tr from-cyan-600 to-primary text-primary-foreground shadow-lg shadow-cyan-500/20">
-              <ShieldCheck className="h-7 w-7" aria-hidden="true" />
-            </div>
-            <span className="text-2xl font-bold tracking-tight text-foreground">
-              Gestor de Garantias
+            <BrandMark className="h-12 w-12" />
+            <span className="flex flex-col text-left">
+              <span className="text-2xl font-bold leading-tight tracking-tight text-foreground">
+                {APP_SHORT_NAME}
+              </span>
+              <span className="text-xs text-muted-foreground">{APP_TAGLINE}</span>
             </span>
           </Link>
           <h1 className="mt-4 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
@@ -48,7 +50,7 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
         </div>
 
         <p className="mt-6 text-center text-xs text-muted-foreground">
-          Gestor comercial de garantias e estoque &bull; Todos os dados protegidos
+          {APP_NAME} &bull; Todos os dados protegidos
         </p>
       </div>
     </main>

@@ -48,6 +48,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { APP_SHORT_NAME } from '@/config/app'
 
 type Conta = RecordModel &
   LicenseFields & {
@@ -94,7 +95,7 @@ export default function AdminPage() {
   const [salvando, setSalvando] = useState<string | null>(null)
 
   useEffect(() => {
-    document.title = 'Administrador | Gestor de Garantias'
+    document.title = `Administrador | ${APP_SHORT_NAME}`
   }, [])
 
   const load = async () => {

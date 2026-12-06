@@ -21,7 +21,7 @@ export default function Index() {
     <div className="flex min-h-dvh items-center justify-center bg-background text-foreground">
       <div className="flex flex-col items-center gap-3">
         <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden="true" />
-        <p className="text-sm text-muted-foreground">Carregando Gestor de Garantias...</p>
+        <p className="text-sm text-muted-foreground">Carregando GCP...</p>
       </div>
     </div>
   )
