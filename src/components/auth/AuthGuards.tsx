@@ -1,6 +1,7 @@
 import { Navigate, Outlet } from 'react-router-dom'
 import { useAuth } from '@/context/AuthContext'
 import { Loader2 } from 'lucide-react'
+import AtivacaoPage from '@/pages/auth/AtivacaoPage'
 
 export function RequireAuth() {
   const { isAuthenticated, isLoading } = useAuth()
@@ -20,6 +21,19 @@ export function RequireAuth() {
     return <Navigate to="/login" replace />
   }
 
+  return <Outlet />
+}
+
+/** Conta sem licença válida vê só a tela de ativação (o banco também bloqueia os dados). */
+export function RequireLicense() {
+  const { user } = useAuth()
+  if (!user?.license.liberada) return <AtivacaoPage />
+  return <Outlet />
+}
+
+export function RequireAdmin() {
+  const { user } = useAuth()
+  if (!user?.isAdmin) return <Navigate to="/dashboard" replace />
   return <Outlet />
 }
 

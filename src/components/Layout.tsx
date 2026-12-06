@@ -12,6 +12,7 @@ import {
   Plus,
   X,
   Download,
+  UserCog,
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { Button } from '@/components/ui/button'
@@ -45,6 +46,9 @@ export default function Layout() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const { user, logout } = useAuth()
+  const menu = user?.isAdmin
+    ? [...navItems, { title: 'Administrador', href: '/admin', icon: UserCog }]
+    : navItems
   const mainRef = useRef<HTMLElement>(null)
   const lastPath = useRef(pathname)
 
@@ -73,6 +77,7 @@ export default function Layout() {
     if (pathname.startsWith('/clientes')) return 'Clientes'
     if (pathname.startsWith('/itens')) return 'Itens e Produtos'
     if (pathname.startsWith('/movimentacoes')) return 'Movimentações'
+    if (pathname.startsWith('/admin')) return 'Administrador'
     return 'Gestor de Garantias'
   })()
 
@@ -136,7 +141,7 @@ export default function Layout() {
 
         {/* Navigation list */}
         <nav className="flex-1 px-4 py-6 space-y-1.5" aria-label="Menu Principal">
-          {navItems.map((item) => {
+          {menu.map((item) => {
             const Icon = item.icon
             return (
               <NavLink
@@ -348,7 +353,7 @@ export default function Layout() {
             </div>
 
             <nav className="flex-1 space-y-1 py-6" aria-label="Menu Mobile">
-              {navItems.map((item) => {
+              {menu.map((item) => {
                 const Icon = item.icon
                 return (
                   <NavLink
