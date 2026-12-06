@@ -10,7 +10,6 @@ import {
   Search,
   Plus,
   X,
-  Download,
   UserCog,
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
@@ -25,7 +24,7 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
-import { useInstallPrompt } from '@/hooks/use-install-prompt'
+import { InstallAppButton } from '@/components/InstallAppButton'
 import { BrandMark } from '@/components/BrandMark'
 import { APP_SHORT_NAME, APP_TAGLINE } from '@/config/app'
 
@@ -54,7 +53,6 @@ export default function Layout() {
   const lastPath = useRef(pathname)
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const { canInstall, install } = useInstallPrompt()
   const [globalSearchOpen, setGlobalSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
 
@@ -180,17 +178,7 @@ export default function Layout() {
 
         {/* User profile & logout bar */}
         <div className="p-4 border-t border-border/60 bg-sidebar-accent/30">
-          {canInstall && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={install}
-              className="mb-3 w-full justify-start text-xs"
-            >
-              <Download className="mr-2 h-4 w-4 text-primary" aria-hidden="true" />
-              Instalar app
-            </Button>
-          )}
+          <InstallAppButton className="mb-3" />
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 overflow-hidden">
               <Avatar className="h-9 w-9 border border-primary/30 bg-primary/20 text-primary font-bold">
@@ -235,6 +223,7 @@ export default function Layout() {
             <h1 className="text-lg sm:text-xl font-bold tracking-tight text-foreground">
               {currentTitle}
             </h1>
+            <InstallAppButton variant="icon" className="lg:hidden -ml-1" />
           </div>
 
           {/* Topbar actions: Search & Contextual New Button */}
@@ -375,17 +364,7 @@ export default function Layout() {
             </nav>
 
             <div className="border-t border-border/70 pt-4">
-              {canInstall && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={install}
-                  className="mb-3 w-full justify-start text-xs"
-                >
-                  <Download className="mr-2 h-4 w-4 text-primary" aria-hidden="true" />
-                  Instalar app
-                </Button>
-              )}
+              <InstallAppButton className="mb-3" />
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5 overflow-hidden">
                   <Avatar className="h-8 w-8 bg-primary/20 text-primary">

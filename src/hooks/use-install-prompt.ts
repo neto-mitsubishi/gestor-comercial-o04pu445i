@@ -1,35 +1,34 @@
 import { useCallback, useEffect, useState } from 'react'
+import {
+  clearDeferredPrompt,
+  getDeferredPrompt,
+  isRunningAsApp,
+  subscribeInstall,
+} from '@/lib/install'
 
-// Evento do Chrome/Edge/Android que permite instalar o site como app.
-interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
-}
-
-/** Mostra o botão "Instalar app" só quando o navegador oferece a instalação. */
+/** Estado da instalação do app (PWA). */
 export function useInstallPrompt() {
-  const [promptEvent, setPromptEvent] = useState<BeforeInstallPromptEvent | null>(null)
+  const [canPrompt, setCanPrompt] = useState(() => getDeferredPrompt() !== null)
+  const [installed, setInstalled] = useState(() => isRunningAsApp())
 
-  useEffect(() => {
-    const onPrompt = (e: Event) => {
-      e.preventDefault()
-      setPromptEvent(e as BeforeInstallPromptEvent)
-    }
-    const onInstalled = () => setPromptEvent(null)
-    window.addEventListener('beforeinstallprompt', onPrompt)
-    window.addEventListener('appinstalled', onInstalled)
-    return () => {
-      window.removeEventListener('beforeinstallprompt', onPrompt)
-      window.removeEventListener('appinstalled', onInstalled)
-    }
+  useEffect(
+    () =>
+      subscribeInstall(() => {
+        setCanPrompt(getDeferredPrompt() !== null)
+        setInstalled(isRunningAsApp())
+      }),
+    [],
+  )
+
+  /** Abre a janela de instalação do navegador. Retorna false se o navegador não oferece. */
+  const install = useCallback(async () => {
+    const ev = getDeferredPrompt()
+    if (!ev) return false
+    await ev.prompt()
+    await ev.userChoice
+    clearDeferredPrompt()
+    return true
   }, [])
 
-  const install = useCallback(async () => {
-    if (!promptEvent) return
-    await promptEvent.prompt()
-    await promptEvent.userChoice
-    setPromptEvent(null)
-  }, [promptEvent])
-
-  return { canInstall: promptEvent !== null, install }
+  return { canPrompt, installed, install }
 }
