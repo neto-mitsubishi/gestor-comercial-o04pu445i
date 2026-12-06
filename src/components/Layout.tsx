@@ -11,6 +11,7 @@ import {
   Search,
   Plus,
   X,
+  Download,
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { Button } from '@/components/ui/button'
@@ -24,6 +25,7 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
+import { useInstallPrompt } from '@/hooks/use-install-prompt'
 
 interface NavItemConfig {
   title: string
@@ -47,6 +49,7 @@ export default function Layout() {
   const lastPath = useRef(pathname)
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const { canInstall, install } = useInstallPrompt()
   const [globalSearchOpen, setGlobalSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
 
@@ -175,6 +178,17 @@ export default function Layout() {
 
         {/* User profile & logout bar */}
         <div className="p-4 border-t border-border/60 bg-sidebar-accent/30">
+          {canInstall && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={install}
+              className="mb-3 w-full justify-start text-xs"
+            >
+              <Download className="mr-2 h-4 w-4 text-primary" aria-hidden="true" />
+              Instalar app
+            </Button>
+          )}
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 overflow-hidden">
               <Avatar className="h-9 w-9 border border-primary/30 bg-primary/20 text-primary font-bold">
@@ -201,7 +215,7 @@ export default function Layout() {
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex flex-1 flex-col lg:pl-64">
+      <div className="flex min-w-0 flex-1 flex-col lg:pl-64">
         {/* Sticky Header Topbar */}
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-border/70 bg-background/85 px-4 sm:px-6 backdrop-blur-md">
           <div className="flex items-center gap-3">
@@ -358,6 +372,17 @@ export default function Layout() {
             </nav>
 
             <div className="border-t border-border/70 pt-4">
+              {canInstall && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={install}
+                  className="mb-3 w-full justify-start text-xs"
+                >
+                  <Download className="mr-2 h-4 w-4 text-primary" aria-hidden="true" />
+                  Instalar app
+                </Button>
+              )}
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5 overflow-hidden">
                   <Avatar className="h-8 w-8 bg-primary/20 text-primary">
